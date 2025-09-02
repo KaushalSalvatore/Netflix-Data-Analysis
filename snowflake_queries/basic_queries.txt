@@ -1,0 +1,51 @@
+DROP VIEW SRC_GENOME_SCORES;
+DROP VIEW SRC_GENOME_TAGS;
+DROP VIEW SRC_LINKS;
+DROP VIEW SRC_MOVIES;
+DROP VIEW SRC_RATINGS;
+DROP VIEW SRC_TAGS;
+
+-------------------------------------------------------------------------------------------
+
+select * from MOVIELENS.DEV.FACT_RATINGS
+order by rating_timestap DESC
+limit 5
+
+select * from MOVIELENS.DEV.SRC_RATINGS
+order by rating_timestap DESC
+limit 5
+
+INSERT into MOVIELENS.DEV.SRC_RATINGS (user_id,movie_id,rating,rating_timestap)
+values (87587,'7151','3.5','2015-03-30 23:40:02.000 -0700')
+
+--------------------------------------------------------------------------------------------
+
+select * from snapshots.snapshots_tags
+where user_id = 18 
+order by user_id, dbt_valid_from DESC
+
+update dev.src_tags 
+set tag = 'Mark Waters Update' ,tag_timestamp  = cast(CURRENT_TIMESTAMP() as TIMESTAMP_NTZ)
+where user_id = 18;
+
+SELECT * from dev.src_tags
+where user_id = 18
+
+-------------------------------------------------------------------------------------------
+
+CREATE Table Movie_analysis AS (WITH ratings_summary AS (
+  SELECT
+    movie_id,
+    AVG(rating) AS average_rating,
+    COUNT(*) AS total_ratings
+  FROM MOVIELENS.DEV.fact_ratings
+  GROUP BY movie_id
+  HAVING COUNT(*) > 100 -- Only movies with at least 100 ratings
+)
+SELECT
+  m.movie_title,
+  rs.average_rating,
+  rs.total_ratings
+FROM ratings_summary rs
+JOIN MOVIELENS.DEV.dim_movies m ON m.movie_id = rs.movie_id
+ORDER BY rs.average_rating DESC);

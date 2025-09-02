@@ -1,0 +1,9 @@
+-- Set defaults
+USE WAREHOUSE COMPUTE_WH;
+USE DATABASE MOVIELENS;
+USE SCHEMA RAW;
+
+
+CREATE STAGE netflixstage
+URL='s3://netflix-dataset-dbt-project-01'
+CREDENTIALS=(AWS_KEY_ID='' AWS_SECRET_KEY='');
